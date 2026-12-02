@@ -116,3 +116,23 @@ Verified in a sandbox (no phone): `tsc --noEmit` passes, Android bundle builds, 
 end-to-end run against the real Express server passed again on schema version 2.
 **Not yet tested:** Phase 7 on the physical phone (checklist P1 to P10 in `TEST_PLAN.md`), and the visual appearance, which
 no automated test can judge (spacing, contrast, dark mode look).
+
+## 2026-11-16, logo integration (between Phase 7 and Phase 8)
+- Supplied: two SVG files that each wrap the same 1536 x 1024 raster brand sheet and show a ~190 px window of it (details in `BRAND.md`).
+- Rebuilt in-app logos, launcher icon, Android adaptive (foreground, background, monochrome) and splash assets (light and dark)
+  from the larger symbol on the sheet; flat backgrounds are seamless. A transparency bug (pixels brighter than the background
+  counted as opaque) was found while previewing the monochrome icon and fixed.
+- `AppLogo` component (theme-aware, rounded, accessible) in the drawer header and About screen; `app.json` splash and adaptive icon
+  configuration updated. Validated by generating the native Android project in the sandbox (layers and light / night splash produced).
+- Accessibility fix found by the test: the logo image is now an accessibility element with a name.
+- Tests: `tests/unit/brandAssets.test.ts`, `tests/integration/logo.test.tsx`.
+
+## 2026-11-23, fixes after the first device look at the logo
+- **Bug (found on the phone):** the drawer logo was drawn under the status bar (the clock overlapped it). Cause: the drawer
+  scroll container already adds the status-bar and gesture-bar heights to its padding, but `AppDrawerContent` passed its own
+  `contentContainerStyle={{ paddingTop }}`, which replaced them. Fix: no override; the header has its own small top spacing.
+  Regression test `tests/integration/drawerInsets.test.tsx` (simulates a 44 dp status bar); it fails before the fix (24 < 44).
+- **Test failure reported:** `brandAssets` failed because the developer's `app.json` did not yet have the dark splash entry (a manual
+  edit). Replaced the manual edit with `scripts/apply-brand-config.js` (idempotent, tested); the test now says what to run.
+- The whole project was rebuilt from the delivered archives on a clean install to re-verify (reproduced the reported failure first).
+- Lesson: never pass a style prop to a library component that already sets that style for safe areas without checking its source.

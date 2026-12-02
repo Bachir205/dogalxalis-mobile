@@ -179,6 +179,18 @@ Manual on the Android phone (Manual-pending). This is also the presentation rehe
 | P9 | Force-close and reopen several times | No flash of the wrong theme or language; data intact |
 | P10 | Run the whole demo from `README` in Phase 8 | No surprise |
 
+## Logo and brand assets
+
+| # | Case | Status |
+|---|---|---|
+| L-a | Asset sizes, transparent Android layers, `app.json` references exist, splash colors | Automated-pass |
+| L-b | Logo in the drawer and on About, light and dark versions follow the theme (also live from Settings), rounded, has an accessible name | Automated-pass |
+| L-c | The drawer content starts below the status bar and above the gesture bar (simulated 44 dp / 24 dp insets); the branding script applies, keeps other settings, is idempotent | Automated-pass |
+| L1 | Open the drawer in light and in dark mode on the phone | The matching logo, crisp, not stretched |
+| L4 | Open the drawer on a phone with a camera cutout and with gesture navigation | The logo is fully visible under the clock; the version line is not under the gesture bar |
+| L2 | About screen | Larger logo, centered above the title |
+| L3 (optional, needs a build) | `npx expo prebuild` or an EAS build, install the app | Launcher icon looks right under circle and square masks; themed icon works on Android 13+; light and dark splash |
+
 ## Later phases
 
 README, screenshots, final checks and GitHub (Phase 8): Planned.

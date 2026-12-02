@@ -9,7 +9,8 @@ import { flushPromises } from './helpers';
 export async function startApp(initialUrl?: string) {
   await renderRouter('src/app', initialUrl ? { initialUrl } : undefined);
   await flushPromises();
-  await waitFor(() => expect(screen.queryByTestId('loading-state')).toBeNull());
+  // Generous timeout: the first test of a file also starts the SQLite engine, which is slow when many suites run in parallel.
+  await waitFor(() => expect(screen.queryByTestId('loading-state')).toBeNull(), { timeout: 15000 });
 }
 
 export async function typeInto(label: string, text: string) {

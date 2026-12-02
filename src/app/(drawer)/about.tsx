@@ -1,6 +1,6 @@
 import Constants from 'expo-constants';
 
-import { AppCard, AppText, ScreenContainer } from '@/components/ui';
+import { AppCard, AppLogo, AppText, ScreenContainer } from '@/components/ui';
 import { useI18n } from '@/hooks/useI18n';
 
 /** About: real content (static text), available from the drawer. */
@@ -9,6 +9,7 @@ export default function AboutScreen() {
 
   return (
     <ScreenContainer scroll>
+      <AppLogo size={112} />
       <AppText variant="title">{t('app.name')}</AppText>
       <AppText variant="caption" tone="muted">
         {t('drawer.version', { version: Constants.expoConfig?.version ?? '1.0.0' })}

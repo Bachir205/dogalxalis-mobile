@@ -5,10 +5,10 @@ import {
   DrawerItem,
   type DrawerContentComponentProps,
 } from 'expo-router/drawer';
-import { Info, LayoutDashboard, Tags, Wallet } from 'lucide-react-native';
+import { Info, LayoutDashboard, Tags } from 'lucide-react-native';
 import { View } from 'react-native';
 
-import { AppText } from '@/components/ui';
+import { AppLogo, AppText } from '@/components/ui';
 import { useI18n } from '@/hooks/useI18n';
 import { useTheme } from '@/hooks/useTheme';
 
@@ -19,7 +19,7 @@ type DrawerHref = '/' | '/categories' | '/about';
  * screen: the drawer is just another way to reach an existing destination.
  */
 export function AppDrawerContent(props: DrawerContentComponentProps) {
-  const { colors, spacing, radius } = useTheme();
+  const { colors, spacing } = useTheme();
   const { t } = useI18n();
   const router = useRouter();
   const pathname = usePathname();
@@ -36,27 +36,20 @@ export function AppDrawerContent(props: DrawerContentComponentProps) {
   ] as const;
 
   return (
-    <DrawerContentScrollView {...props} contentContainerStyle={{ paddingTop: spacing.xl }}>
+    // No contentContainerStyle here on purpose: the drawer adds the status-bar and gesture-bar heights itself,
+    // and a custom paddingTop would replace them (the logo ended up under the clock).
+    <DrawerContentScrollView {...props} testID="drawer-scroll">
       <View
         style={{
           paddingHorizontal: spacing.lg,
+          paddingTop: spacing.md,
           paddingBottom: spacing.lg,
           gap: spacing.sm,
           borderBottomWidth: 1,
           borderBottomColor: colors.border,
           marginBottom: spacing.md,
         }}>
-        <View
-          style={{
-            width: 56,
-            height: 56,
-            borderRadius: radius.lg,
-            backgroundColor: colors.primary,
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}>
-          <Wallet color={colors.onPrimary} size={28} />
-        </View>
+        <AppLogo size={64} />
         <AppText variant="title">{t('app.name')}</AppText>
         <AppText tone="muted">{t('drawer.tagline')}</AppText>
       </View>

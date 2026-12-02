@@ -1,6 +1,7 @@
 export { AppButton } from './AppButton';
 export { AppCard } from './AppCard';
 export { AppInput } from './AppInput';
+export { AppLogo } from './AppLogo';
 export { AppText } from './AppText';
 export { Chip } from './Chip';
 export { confirmAction } from './confirm';
