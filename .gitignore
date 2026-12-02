@@ -55,6 +55,6 @@ Thumbs.db
 
 # Helper files
 app-example/
-.docs/
-.vscode/
-.test/
+
+# Data written by the local API server while it runs
+backend/data/

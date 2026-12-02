@@ -100,9 +100,10 @@ export function SyncProvider({ children, api }: SyncProviderProps) {
     }
   }, [client, db, refreshCounts, reloadBudgets, reloadCategories, reloadTransactions]);
 
-  // At startup.
+  // At startup. The effect only schedules the run; the state changes happen inside it.
   useEffect(() => {
-    void syncNow();
+    const timer = setTimeout(() => void syncNow(), 0);
+    return () => clearTimeout(timer);
   }, [syncNow]);
 
   // After every local change: update the counters at once, send a moment later.

@@ -1,6 +1,7 @@
+import { Tag } from 'lucide-react-native';
 import { View } from 'react-native';
 
-import { getCategoryIcon } from '@/constants/categoryIcons';
+import { CATEGORY_ICONS } from '@/constants/categoryIcons';
 import { useTheme } from '@/hooks/useTheme';
 
 interface CategoryBadgeProps {
@@ -12,7 +13,8 @@ interface CategoryBadgeProps {
 /** Round icon on a soft tint of the category color. */
 export function CategoryBadge({ icon, color, size = 40 }: CategoryBadgeProps) {
   const { colors } = useTheme();
-  const Icon = getCategoryIcon(icon);
+  // Picked from the fixed icon table (not built here), so React sees a stable component.
+  const Icon = CATEGORY_ICONS[icon] ?? Tag;
   const tint = color ?? colors.textMuted;
   return (
     <View

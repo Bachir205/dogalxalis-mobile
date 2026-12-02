@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMemo, useState } from 'react';
-import { Controller, useForm } from 'react-hook-form';
+import { Controller, useForm, useWatch } from 'react-hook-form';
 import { View } from 'react-native';
 
 import { CategorySelector } from '@/components/categories/CategorySelector';
@@ -47,7 +47,6 @@ export function TransactionForm({ transaction, onSaved }: TransactionFormProps) 
     handleSubmit,
     setValue,
     getValues,
-    watch,
     formState: { errors, isSubmitting },
   } = useForm<TransactionFormValues>({
     resolver: zodResolver(schema),
@@ -63,7 +62,7 @@ export function TransactionForm({ transaction, onSaved }: TransactionFormProps) 
       : { type: 'expense', title: '', amount: '', categoryId: '', date: getToday(), description: '' },
   });
 
-  const type = watch('type');
+  const [type, date] = useWatch({ control, name: ['type', 'date'] });
   const categoriesForType = useMemo(
     () => categories.filter((category) => category.type === type),
     [categories, type],
@@ -173,12 +172,12 @@ export function TransactionForm({ transaction, onSaved }: TransactionFormProps) 
         <View style={{ flexDirection: 'row', gap: spacing.sm }}>
           <Chip
             label={t('common.today')}
-            selected={watch('date') === getToday()}
+            selected={date === getToday()}
             onPress={() => setValue('date', getToday(), { shouldValidate: true })}
           />
           <Chip
             label={t('common.yesterday')}
-            selected={watch('date') === shiftDate(getToday(), -1)}
+            selected={date === shiftDate(getToday(), -1)}
             onPress={() => setValue('date', shiftDate(getToday(), -1), { shouldValidate: true })}
           />
         </View>

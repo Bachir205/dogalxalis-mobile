@@ -8,10 +8,14 @@ import { useI18n } from '@/hooks/useI18n';
 
 export const DatabaseContext = createContext<Db | null>(null);
 
-type DatabaseState =
-  | { status: 'loading' }
-  | { status: 'ready'; db: Db }
-  | { status: 'error' };
+type OpenOutcome = { status: 'ready'; db: Db } | { status: 'error' };
+
+/** The answer of one attempt to open the database, with what was asked. */
+interface SettledAttempt {
+  openDb: () => Promise<Db>;
+  attempt: number;
+  outcome: OpenOutcome;
+}
 
 interface DatabaseProviderProps {
   children: ReactNode;
@@ -25,28 +29,30 @@ interface DatabaseProviderProps {
  */
 export function DatabaseProvider({ children, openDb = getDatabase }: DatabaseProviderProps) {
   const { t } = useI18n();
-  const [state, setState] = useState<DatabaseState>({ status: 'loading' });
+  const [settled, setSettled] = useState<SettledAttempt | null>(null);
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
-    setState({ status: 'loading' });
     openDb()
       .then((db) => {
-        if (!cancelled) setState({ status: 'ready', db });
+        if (!cancelled) setSettled({ openDb, attempt, outcome: { status: 'ready', db } });
       })
       .catch((error) => {
         console.warn('Could not open the database', error);
-        if (!cancelled) setState({ status: 'error' });
+        if (!cancelled) setSettled({ openDb, attempt, outcome: { status: 'error' } });
       });
     return () => {
       cancelled = true;
     };
   }, [openDb, attempt]);
 
-  if (state.status === 'loading') return <LoadingState />;
-  if (state.status === 'error') {
+  // Loading until the current attempt has answered: a retry (or another openDb) starts over.
+  const outcome = settled && settled.openDb === openDb && settled.attempt === attempt ? settled.outcome : null;
+
+  if (!outcome) return <LoadingState />;
+  if (outcome.status === 'error') {
     return <ErrorState message={t('errors.loadFailed')} onRetry={() => setAttempt((n) => n + 1)} />;
   }
-  return <DatabaseContext.Provider value={state.db}>{children}</DatabaseContext.Provider>;
+  return <DatabaseContext.Provider value={outcome.db}>{children}</DatabaseContext.Provider>;
 }

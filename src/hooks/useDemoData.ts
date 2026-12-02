@@ -24,9 +24,20 @@ export function useDemoData() {
 
   const refreshCounts = useCallback(async () => setCounts(await countDemo(db)), [db]);
 
+  // Effect: read how much sample data is there as soon as the database is available.
   useEffect(() => {
-    void refreshCounts();
-  }, [refreshCounts]);
+    let cancelled = false;
+    countDemo(db)
+      .then((next) => {
+        if (!cancelled) setCounts(next);
+      })
+      .catch((error) => {
+        console.warn('Could not count the demo data', error);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [db]);
 
   /** After a change: show it on every screen and let the synchronization send it. */
   const afterChange = useCallback(async () => {
